@@ -1,0 +1,2174 @@
+<!DOCTYPE html>
+<html lang="si" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sinhala Auto-Caption Studio | සිංහල වීඩියෝ කැප්ෂන් ස්ටුඩියෝ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sinhala Fonts & UI Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@700;800&family=Gemunu+Libre:wght@700;800&family=Noto+Sans+Sinhala:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Noto Sans Sinhala"', 'sans-serif'],
+                        sinhala: ['"Noto Sans Sinhala"', 'sans-serif'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#0B0D12',
+                            panel: '#13161F',
+                            card: '#1A1E2B',
+                            border: '#252B3B',
+                            indigo: '#6366F1',
+                            violet: '#8B5CF6',
+                            emerald: '#10B981',
+                            amber: '#F59E0B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B0D12;
+            color: #F1F5F9;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif;
+            overflow-x: hidden;
+        }
+        .sinhala-text {
+            font-family: 'Noto Sans Sinhala', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0D12;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2A3244;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+            background: #252B3B;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 15px;
+            width: 15px;
+            border-radius: 50%;
+            background: #8B5CF6;
+            margin-top: -5px;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(139, 92, 246, 0.55);
+        }
+        .checkerboard-bg {
+            background-color: #080A0E;
+            background-image: 
+                linear-gradient(45deg, #11141D 25%, transparent 25%), 
+                linear-gradient(-45deg, #11141D 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #11141D 75%), 
+                linear-gradient(-45deg, transparent 75%, #11141D 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-studio-violet selection:text-white">
+
+    <!-- Top Online Studio Header -->
+    <header class="h-14 bg-studio-panel border-b border-studio-border px-3 sm:px-5 flex items-center justify-between sticky top-0 z-40">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-studio-indigo via-studio-violet to-studio-emerald flex items-center justify-center text-white font-black shadow-lg shadow-violet-500/20">
+                <span class="sinhala-text text-lg leading-none">සි</span>
+            </div>
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">
+                        Sinhala Auto-Caption <span class="text-studio-violet">Studio</span>
+                    </h1>
+                    <span class="hidden md:inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Online Cloud Studio
+                    </span>
+                </div>
+                <p class="text-[11px] text-slate-400 sinhala-text leading-none mt-0.5">සිංහල වීඩියෝ කැප්ෂන් ස්ටුඩියෝ</p>
+            </div>
+        </div>
+
+        <!-- Top Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+            <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden" onchange="handleVideoUpload(event)">
+            
+            <button onclick="openApiKeyModal()" id="headerApiKeyBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 text-slate-200 border border-studio-border text-xs font-semibold transition active:scale-95" title="Configure Free Gemini API Key for Public Hosting">
+                <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                <i class="fa-solid fa-key text-amber-400 text-[11px]"></i>
+                <span class="hidden sm:inline">API Key</span>
+            </button>
+
+            <button onclick="loadSampleDemo()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 text-slate-200 border border-studio-border text-xs font-semibold transition active:scale-95" title="Load Interactive Sinhala Demo">
+                <i class="fa-solid fa-wand-sparkles text-studio-violet"></i>
+                <span class="hidden sm:inline">Demo Clip</span>
+            </button>
+
+            <button onclick="document.getElementById('videoFileInput').click()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 text-slate-200 border border-studio-border text-xs font-semibold transition active:scale-95">
+                <i class="fa-solid fa-cloud-arrow-up text-indigo-400"></i>
+                <span class="hidden md:inline">Upload Video</span>
+                <span class="md:hidden">Upload</span>
+            </button>
+
+            <button onclick="exportSRT()" id="exportSrtBtn" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-studio-card hover:bg-slate-800 text-slate-200 border border-studio-border text-xs font-semibold transition active:scale-95" title="Download .SRT Subtitles">
+                <i class="fa-solid fa-file-lines text-emerald-400"></i>
+                <span class="hidden sm:inline">Export .SRT</span>
+                <span class="sm:hidden">.SRT</span>
+            </button>
+
+            <button onclick="startVideoExport()" id="exportVideoBtn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-studio-indigo via-studio-violet to-emerald-500 hover:brightness-110 text-white font-bold text-xs shadow-lg shadow-violet-500/25 transition active:scale-95">
+                <i class="fa-solid fa-film"></i>
+                <span class="hidden sm:inline">Export Video</span>
+                <span class="sm:hidden">Export</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Studio Workspace -->
+    <main class="flex-grow grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        
+        <!-- LEFT / CENTER: Video Preview & Playback Stage (7 Cols) -->
+        <section class="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-studio-border bg-studio-bg">
+            
+            <!-- Stage Top Toolbar (Aspect Ratio & Quick Info) -->
+            <div class="px-4 py-2.5 bg-studio-panel/70 border-b border-studio-border flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-semibold text-slate-400 mr-1">Aspect:</span>
+                    <button onclick="setAspectRatio('original', this)" class="aspect-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-studio-violet text-white transition">
+                        Original
+                    </button>
+                    <button onclick="setAspectRatio('9:16', this)" class="aspect-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-studio-card text-slate-300 hover:text-white border border-studio-border transition">
+                        <i class="fa-brands fa-tiktok mr-1 text-pink-400"></i>9:16 Reels
+                    </button>
+                    <button onclick="setAspectRatio('16:9', this)" class="aspect-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-studio-card text-slate-300 hover:text-white border border-studio-border transition">
+                        <i class="fa-brands fa-youtube mr-1 text-red-400"></i>16:9 YouTube
+                    </button>
+                    <button onclick="setAspectRatio('1:1', this)" class="aspect-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-studio-card text-slate-300 hover:text-white border border-studio-border transition">
+                        <i class="fa-regular fa-square mr-1 text-emerald-400"></i>1:1 Square
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 text-[11px] text-slate-400">
+                    <span id="videoMetaBadge" class="hidden px-2 py-0.5 rounded bg-studio-card border border-studio-border text-slate-300 font-mono">
+                        00:00
+                    </span>
+                </div>
+            </div>
+
+            <!-- Center Canvas Stage -->
+            <div id="stageWrapper" class="relative flex-grow min-h-[340px] sm:min-h-[430px] lg:min-h-[480px] checkerboard-bg flex items-center justify-center p-4 overflow-hidden select-none"
+                 ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+                
+                <!-- Empty / Dropzone Overlay -->
+                <div id="dropzonePrompt" class="max-w-md w-full text-center p-6 sm:p-8 rounded-3xl bg-studio-panel/95 backdrop-blur-md border-2 border-dashed border-studio-border hover:border-studio-violet transition-all shadow-2xl">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-studio-indigo/20 to-studio-emerald/20 border border-studio-violet/30 flex items-center justify-center mx-auto mb-4 text-studio-violet text-2xl">
+                        <i class="fa-solid fa-video"></i>
+                    </div>
+                    <h2 class="text-base sm:text-lg font-bold text-white mb-1">Upload Your Sinhala Video</h2>
+                    <p class="text-xs text-slate-400 sinhala-text mb-5 leading-relaxed">
+                        ඔයාගේ සිංහල වීඩියෝ එක (MP4, WebM, MOV) මෙතනට Drag & Drop කරන්න. AI මගින් ස්වයංක්‍රීයව CapCut style කැප්ෂන් හැදෙනවා!
+                    </p>
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                        <button onclick="document.getElementById('videoFileInput').click()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-studio-indigo to-studio-violet hover:brightness-110 text-white font-bold text-xs shadow-lg shadow-violet-500/25 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-folder-open"></i> Browse Video File
+                        </button>
+                        <button onclick="loadSampleDemo()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-studio-card hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 font-semibold text-xs transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-play"></i> Try Demo Clip
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hidden Source Video Element -->
+                <video id="sourceVideo" class="hidden" playsinline crossorigin="anonymous"></video>
+
+                <!-- Live Compositing Canvas (Renders Video + Animated Captions at 60fps) -->
+                <div id="canvasContainer" class="hidden relative shadow-2xl shadow-black/80 rounded-xl overflow-hidden border border-white/10 flex items-center justify-center bg-black">
+                    <canvas id="previewCanvas" class="block max-w-full max-h-[56vh] object-contain cursor-pointer" onclick="togglePlayPause()"></canvas>
+                </div>
+
+                <!-- Export Progress Overlay -->
+                <div id="exportOverlay" class="hidden absolute inset-0 z-30 bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+                    <div class="w-14 h-14 rounded-2xl bg-studio-violet/20 border border-studio-violet flex items-center justify-center text-studio-violet text-2xl mb-3 animate-pulse">
+                        <i class="fa-solid fa-film"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white mb-1">Rendering Video with Animated Captions...</h3>
+                    <p class="text-xs text-slate-400 sinhala-text mb-4">වීඩියෝව කැප්ෂන් සමඟ සකසමින් පවතී. කරුණාකර රැඳී සිටින්න...</p>
+                    <div class="w-64 bg-studio-card rounded-full h-2.5 overflow-hidden border border-studio-border mb-2">
+                        <div id="exportProgressBar" class="bg-gradient-to-r from-studio-indigo via-studio-violet to-emerald-400 h-full w-0 transition-all duration-150"></div>
+                    </div>
+                    <span id="exportPercentText" class="text-xs font-mono text-emerald-400 font-bold">0%</span>
+                </div>
+            </div>
+
+            <!-- Video Player Transport & Timeline Scrubber with Caption Markers -->
+            <div class="p-3 sm:p-4 bg-studio-panel border-t border-studio-border space-y-2.5">
+                <!-- Scrubber Bar -->
+                <div class="flex items-center gap-3">
+                    <span id="currentTimeLabel" class="text-xs font-mono text-studio-violet font-semibold w-14 text-right">00:00.0</span>
+                    <div class="relative flex-grow flex items-center h-5">
+                        <!-- Caption Segment Markers Track -->
+                        <div id="scrubberMarkers" class="absolute inset-x-0 h-1.5 rounded-full pointer-events-none overflow-hidden"></div>
+                        <input type="range" id="timelineScrubber" min="0" max="100" step="0.01" value="0" class="relative z-10 w-full cursor-pointer" oninput="seekVideo(this.value)">
+                    </div>
+                    <span id="durationLabel" class="text-xs font-mono text-slate-400 w-14">00:00.0</span>
+                </div>
+
+                <!-- Transport Controls -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <button onclick="skipTime(-2)" class="w-8 h-8 rounded-lg bg-studio-card hover:bg-slate-800 text-slate-300 flex items-center justify-center text-xs transition" title="-2s">
+                            <i class="fa-solid fa-backward-step"></i>
+                        </button>
+                        <button onclick="togglePlayPause()" id="playPauseBtn" class="w-10 h-10 rounded-xl bg-gradient-to-r from-studio-indigo to-studio-violet hover:brightness-110 text-white flex items-center justify-center text-sm font-bold shadow-md shadow-violet-500/25 transition active:scale-95">
+                            <i class="fa-solid fa-play ml-0.5"></i>
+                        </button>
+                        <button onclick="skipTime(2)" class="w-8 h-8 rounded-lg bg-studio-card hover:bg-slate-800 text-slate-300 flex items-center justify-center text-xs transition" title="+2s">
+                            <i class="fa-solid fa-forward-step"></i>
+                        </button>
+                    </div>
+
+                    <!-- Live Active Caption Pill Preview -->
+                    <div class="hidden sm:flex items-center gap-2 px-3 py-1 rounded-lg bg-studio-bg border border-studio-border max-w-xs truncate">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="miniLiveSubtitle" class="text-xs text-slate-300 sinhala-text truncate">Ready for captions...</span>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick="toggleMute()" id="muteBtn" class="w-8 h-8 rounded-lg bg-studio-card hover:bg-slate-800 text-slate-300 flex items-center justify-center text-xs transition" title="Mute / Unmute">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <button onclick="copyAllTranscript()" class="px-2.5 py-1.5 rounded-lg bg-studio-card hover:bg-slate-800 text-slate-300 border border-studio-border text-[11px] font-semibold flex items-center gap-1.5 transition" title="Copy Full Transcript">
+                            <i class="fa-regular fa-copy text-emerald-400"></i>
+                            <span class="hidden sm:inline">Copy Text</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: AI Generator + Style Customizer + Timeline Editor (5 Cols) -->
+        <aside class="lg:col-span-5 flex flex-col bg-studio-panel h-full max-h-[calc(100vh-3.5rem)]">
+            
+            <!-- Panel Navigation Tabs -->
+            <div class="grid grid-cols-3 border-b border-studio-border bg-studio-bg/60 p-1.5 gap-1">
+                <button onclick="switchTab('ai')" id="tabBtn-ai" class="tab-btn py-2 px-2 rounded-xl text-xs font-bold bg-studio-card text-studio-violet border border-studio-border flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>1. AI Generate</span>
+                </button>
+                <button onclick="switchTab('style')" id="tabBtn-style" class="tab-btn py-2 px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-palette"></i>
+                    <span>2. CapCut Style</span>
+                </button>
+                <button onclick="switchTab('captions')" id="tabBtn-captions" class="tab-btn py-2 px-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5 transition">
+                    <i class="fa-solid fa-list-ul"></i>
+                    <span>3. Edit (<span id="captionCountBadge">0</span>)</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: AI AUTO-CAPTION GENERATOR -->
+            <div id="tabContent-ai" class="tab-content flex-grow overflow-y-auto p-4 sm:p-5 space-y-5">
+                
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-studio-card to-studio-bg border border-studio-border space-y-3.5">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <span>Auto-Transcribe Sinhala Speech</span>
+                            </h3>
+                            <p class="text-xs text-slate-400 sinhala-text mt-0.5">
+                                වීඩියෝවේ කතා කරන දේ AI මගින් හඳුනාගෙන වචනයෙන් වචනය කැප්ෂන් හදයි.
+                            </p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                            Gemini AI
+                        </span>
+                    </div>
+
+                    <!-- Output Script Selector -->
+                    <div class="pt-1">
+                        <label class="block text-xs font-semibold text-slate-300 mb-2">
+                            Caption Script Format <span class="text-slate-500 sinhala-text">/ අකුරු විලාසය</span>
+                        </label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button type="button" data-script="sinhala" onclick="selectScriptMode('sinhala', this)" class="script-mode-btn p-2.5 rounded-xl border-2 border-studio-violet bg-studio-violet/15 text-white text-center transition">
+                                <div class="text-xs font-bold sinhala-text">සිංහල</div>
+                                <div class="text-[10px] text-slate-400">Sinhala Unicode</div>
+                            </button>
+                            <button type="button" data-script="singlish" onclick="selectScriptMode('singlish', this)" class="script-mode-btn p-2.5 rounded-xl border border-studio-border bg-studio-bg text-slate-300 hover:border-slate-600 text-center transition">
+                                <div class="text-xs font-bold">Singlish</div>
+                                <div class="text-[10px] text-slate-400 sinhala-text">සිංග්ලිෂ්</div>
+                            </button>
+                            <button type="button" data-script="dual" onclick="selectScriptMode('dual', this)" class="script-mode-btn p-2.5 rounded-xl border border-studio-border bg-studio-bg text-slate-300 hover:border-slate-600 text-center transition">
+                                <div class="text-xs font-bold">Dual ✨</div>
+                                <div class="text-[10px] text-slate-400">සිංහල + Singlish</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Words Per Line Option -->
+                    <div>
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="font-semibold text-slate-300">Caption Chunk Pacing</span>
+                            <span id="chunkLabel" class="text-emerald-400 font-bold">Short Punchy (2-4 words)</span>
+                        </div>
+                        <select id="pacingSelect" onchange="document.getElementById('chunkLabel').textContent = this.options[this.selectedIndex].text" class="w-full rounded-xl bg-studio-bg border border-studio-border px-3 py-2 text-xs text-slate-200 focus:border-studio-violet outline-none">
+                            <option value="short">Short Punchy (2-4 words - Reels/TikTok)</option>
+                            <option value="medium">Standard Phrase (4-7 words - YouTube)</option>
+                        </select>
+                    </div>
+
+                    <!-- Generate Action Button -->
+                    <button id="aiTranscribeBtn" onclick="transcribeVideoWithGemini()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-studio-indigo via-studio-violet to-emerald-500 hover:brightness-110 text-white font-extrabold text-xs sm:text-sm shadow-xl shadow-violet-500/20 transition active:scale-[0.98] flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>Generate Auto-Captions</span>
+                        <span class="sinhala-text font-medium text-[11px] bg-black/25 px-2 py-0.5 rounded-lg">කැප්ෂන් හදන්න</span>
+                    </button>
+
+                    <!-- Share / Public Hosting Quick Helper Banner -->
+                    <div class="p-3 rounded-xl bg-studio-bg/90 border border-studio-border/80 flex items-center justify-between gap-2">
+                        <div class="text-[11px] text-slate-400 sinhala-text leading-snug">
+                            <span class="text-slate-200 font-semibold">යාලුවන්ට Share කරනවද?</span> Tiiny.host වලට දැම්මම නොමිලේ ගන්න <span class="text-amber-400 font-semibold">Gemini API Key</span> එක මෙතනින් දාන්න.
+                        </div>
+                        <button type="button" onclick="openApiKeyModal()" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition">
+                            Set Key
+                        </button>
+                    </div>
+
+                    <!-- AI Status Box -->
+                    <div id="aiStatusBox" class="hidden p-3 rounded-xl bg-studio-bg border border-studio-border flex items-center gap-3">
+                        <div class="w-5 h-5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin shrink-0"></div>
+                        <div class="text-xs">
+                            <p id="aiStatusTitle" class="font-bold text-white">Extracting 16kHz mono audio...</p>
+                            <p id="aiStatusSub" class="text-slate-400 sinhala-text text-[11px]">වීඩියෝවේ හඬ පටය සකසමින් පවතී...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Style Templates -->
+                <div class="space-y-2.5">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Quick Style Templates</h4>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button onclick="applyPreset('hormozi')" class="p-3 rounded-2xl bg-studio-card hover:bg-slate-800 border border-studio-border text-left transition group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold text-yellow-400 group-hover:scale-105 transition-transform">HORMOZI BOLD</span>
+                                <i class="fa-solid fa-bolt text-yellow-400 text-xs"></i>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Bold yellow active highlight + thick black stroke + pop bounce.</p>
+                        </button>
+
+                        <button onclick="applyPreset('karaoke')" class="p-3 rounded-2xl bg-studio-card hover:bg-slate-800 border border-studio-border text-left transition group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold text-pink-400 group-hover:scale-105 transition-transform">KARAOKE PILL</span>
+                                <i class="fa-solid fa-microphone-lines text-pink-400 text-xs"></i>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Vibrant colored pill box jumping across active words.</p>
+                        </button>
+
+                        <button onclick="applyPreset('neon')" class="p-3 rounded-2xl bg-studio-card hover:bg-slate-800 border border-studio-border text-left transition group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold text-cyan-400 group-hover:scale-105 transition-transform">NEON CYBERPUNK</span>
+                                <i class="fa-solid fa-fire text-cyan-400 text-xs"></i>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Pulsing cyber neon shadow with smooth word reveal.</p>
+                        </button>
+
+                        <button onclick="applyPreset('minimal')" class="p-3 rounded-2xl bg-studio-card hover:bg-slate-800 border border-studio-border text-left transition group">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-extrabold text-emerald-400 group-hover:scale-105 transition-transform">MINIMAL CLEAN</span>
+                                <i class="fa-solid fa-align-center text-emerald-400 text-xs"></i>
+                            </div>
+                            <p class="text-[11px] text-slate-400">Sleek dark backdrop pill with smooth vertical slide-up.</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: CAPCUT STYLE & ANIMATION CUSTOMIZER -->
+            <div id="tabContent-style" class="tab-content hidden flex-grow overflow-y-auto p-4 sm:p-5 space-y-4">
+                
+                <!-- Animation Type Selector -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-2">
+                        CapCut Motion Animation <span class="text-slate-500 sinhala-text">/ ඇනිමේෂන් විලාසය</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-2" id="animTypeGroup">
+                        <button onclick="setAnimType('pop', this)" class="anim-btn p-2.5 rounded-xl border-2 border-studio-violet bg-studio-violet/15 text-white text-xs font-bold text-left flex items-center gap-2">
+                            <span>💥</span> Pop Bounce
+                        </button>
+                        <button onclick="setAnimType('karaoke', this)" class="anim-btn p-2.5 rounded-xl border border-studio-border bg-studio-card text-slate-300 text-xs font-semibold text-left flex items-center gap-2">
+                            <span>🎤</span> Karaoke Pill
+                        </button>
+                        <button onclick="setAnimType('reveal', this)" class="anim-btn p-2.5 rounded-xl border border-studio-border bg-studio-card text-slate-300 text-xs font-semibold text-left flex items-center gap-2">
+                            <span>✨</span> Word Reveal
+                        </button>
+                        <button onclick="setAnimType('slide', this)" class="anim-btn p-2.5 rounded-xl border border-studio-border bg-studio-card text-slate-300 text-xs font-semibold text-left flex items-center gap-2">
+                            <span>⬆️</span> Slide Up
+                        </button>
+                        <button onclick="setAnimType('neon', this)" class="anim-btn p-2.5 rounded-xl border border-studio-border bg-studio-card text-slate-300 text-xs font-semibold text-left flex items-center gap-2">
+                            <span>⚡</span> Neon Glow
+                        </button>
+                        <button onclick="setAnimType('typewriter', this)" class="anim-btn p-2.5 rounded-xl border border-studio-border bg-studio-card text-slate-300 text-xs font-semibold text-left flex items-center gap-2">
+                            <span>⌨️</span> Typewriter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sinhala Font Selector -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-300 mb-1.5">Sinhala & Display Typography</label>
+                    <select id="fontFamilySelect" onchange="updateStyle('fontFamily', this.value)" class="w-full rounded-xl bg-studio-card border border-studio-border px-3 py-2.5 text-xs text-white focus:border-studio-violet outline-none sinhala-text">
+                        <option value="'Noto Sans Sinhala', sans-serif">Noto Sans Sinhala (Modern Bold - සිංහල)</option>
+                        <option value="'Gemunu Libre', sans-serif">Gemunu Libre (Stylish Display - ගැමුණු)</option>
+                        <option value="'Abhaya Libre', serif">Abhaya Libre (Classic Editorial - අභය)</option>
+                        <option value="'Poppins', 'Noto Sans Sinhala', sans-serif">Poppins + Sinhala (Clean Geometric)</option>
+                    </select>
+                </div>
+
+                <!-- Font Size & Vertical Position Sliders -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-studio-card p-3.5 rounded-2xl border border-studio-border">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400 font-semibold">Font Size</span>
+                            <span id="fontSizeVal" class="text-studio-violet font-mono font-bold">42px</span>
+                        </div>
+                        <input type="range" id="fontSizeSlider" min="20" max="80" value="42" oninput="updateStyle('fontSize', Number(this.value)); document.getElementById('fontSizeVal').textContent = this.value + 'px'">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="text-slate-400 font-semibold">Vertical Position (Y)</span>
+                            <span id="posYVal" class="text-studio-violet font-mono font-bold">78%</span>
+                        </div>
+                        <input type="range" id="posYSlider" min="15" max="92" value="78" oninput="updateStyle('posY', Number(this.value)); document.getElementById('posYVal').textContent = this.value + '%'">
+                    </div>
+                </div>
+
+                <!-- Colors, Stroke & Background Pill Controls -->
+                <div class="bg-studio-card p-3.5 rounded-2xl border border-studio-border space-y-3.5">
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-400 mb-1">Base Text</label>
+                            <div class="flex items-center gap-1.5 bg-studio-bg px-2 py-1.5 rounded-xl border border-studio-border">
+                                <input type="color" id="textColorPicker" value="#FFFFFF" onchange="updateStyle('textColor', this.value)" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0">
+                                <span id="textColorHex" class="text-[10px] font-mono text-slate-300">#FFFFFF</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-400 mb-1">Active Word</label>
+                            <div class="flex items-center gap-1.5 bg-studio-bg px-2 py-1.5 rounded-xl border border-studio-border">
+                                <input type="color" id="highlightColorPicker" value="#FACC15" onchange="updateStyle('highlightColor', this.value)" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0">
+                                <span id="highlightColorHex" class="text-[10px] font-mono text-slate-300">#FACC15</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-slate-400 mb-1">Stroke Color</label>
+                            <div class="flex items-center gap-1.5 bg-studio-bg px-2 py-1.5 rounded-xl border border-studio-border">
+                                <input type="color" id="strokeColorPicker" value="#090B10" onchange="updateStyle('strokeColor', this.value)" class="w-5 h-5 rounded cursor-pointer bg-transparent border-0">
+                                <span id="strokeColorHex" class="text-[10px] font-mono text-slate-300">#090B10</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-studio-border/60">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-400 font-semibold">Outline Width</span>
+                                <span id="strokeWidthVal" class="text-emerald-400 font-mono font-bold">6px</span>
+                            </div>
+                            <input type="range" id="strokeWidthSlider" min="0" max="16" value="6" oninput="updateStyle('strokeWidth', Number(this.value)); document.getElementById('strokeWidthVal').textContent = this.value + 'px'">
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs mb-1.5">
+                                <span class="text-slate-400 font-semibold">Backdrop Opacity</span>
+                                <span id="bgOpacityVal" class="text-emerald-400 font-mono font-bold">0%</span>
+                            </div>
+                            <input type="range" id="bgOpacitySlider" min="0" max="95" step="5" value="0" oninput="updateStyle('bgOpacity', Number(this.value)); document.getElementById('bgOpacityVal').textContent = this.value + '%'">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: INTERACTIVE TIMELINE & CAPTION EDITOR -->
+            <div id="tabContent-captions" class="tab-content hidden flex-grow flex flex-col overflow-hidden">
+                <!-- Global Timing Sync Control Bar -->
+                <div class="p-3 bg-studio-bg/90 border-b border-studio-border space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-clock-rotate-left text-amber-400 text-xs"></i>
+                            <span class="text-[11px] font-bold text-slate-200">Global Sync</span>
+                            <span id="syncOffsetBadge" class="px-1.5 py-0.5 rounded bg-studio-card border border-studio-border text-[10px] font-mono text-amber-400 font-bold">0.0s</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="shiftAllCaptions(-0.5)" class="px-1.5 py-1 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-[10px] font-mono text-slate-300 transition" title="Shift all captions 0.5s earlier">-0.5s</button>
+                            <button onclick="shiftAllCaptions(-0.1)" class="px-1.5 py-1 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-[10px] font-mono text-slate-300 transition" title="Shift all captions 0.1s earlier">-0.1s</button>
+                            <button onclick="shiftAllCaptions(0.1)" class="px-1.5 py-1 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-[10px] font-mono text-slate-300 transition" title="Delay all captions by 0.1s">+0.1s</button>
+                            <button onclick="shiftAllCaptions(0.5)" class="px-1.5 py-1 rounded-lg bg-studio-card hover:bg-slate-800 border border-studio-border text-[10px] font-mono text-slate-300 transition" title="Delay all captions by 0.5s">+0.5s</button>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <button onclick="syncFirstCaptionToPlayhead()" class="flex-1 py-1.5 px-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-bold flex items-center justify-center gap-1.5 transition" title="කතා කරන්න පටන් ගන්න තැනට වීඩියෝව ගෙනල්ලා මේක ඔබන්න">
+                            <i class="fa-solid fa-crosshairs"></i>
+                            <span>Sync Here</span>
+                            <span class="sinhala-text font-normal text-[10px] opacity-85">(මෙතන සිට පටන් ගන්න)</span>
+                        </button>
+                        <button onclick="resetCaptionTiming()" class="py-1.5 px-2.5 rounded-xl bg-studio-card hover:bg-slate-800 text-slate-400 hover:text-white border border-studio-border text-[11px] font-semibold transition" title="Restore original AI timestamps">
+                            <i class="fa-solid fa-rotate-left"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="px-3 py-2 bg-studio-bg/50 border-b border-studio-border flex items-center justify-between">
+                    <span class="text-[11px] text-slate-400">Click card to seek • Snap In/Out to playhead</span>
+                    <button onclick="addNewCaptionLine()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1 transition">
+                        <i class="fa-solid fa-plus"></i> Add Line
+                    </button>
+                </div>
+
+                <div id="captionsListContainer" class="flex-grow overflow-y-auto p-3 space-y-2.5">
+                    <div class="text-center py-12 px-4 text-slate-500">
+                        <i class="fa-solid fa-closed-captioning text-3xl mb-2 opacity-40"></i>
+                        <p class="text-xs font-semibold text-slate-400">No captions generated yet</p>
+                        <p class="text-[11px] sinhala-text mt-1">වීඩියෝවක් Upload කර AI Generate ඔබන්න.</p>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- Bilingual Gemini API Key Settings Modal (For Public Hosting & Sharing) -->
+    <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-studio-panel border border-studio-border rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 text-lg shrink-0">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">Gemini API Key Settings</h3>
+                        <p class="text-xs text-slate-400 sinhala-text">යාලුවන්ටත් පාවිච්චි කරන්න නොමිලේ Key එකක් දාන්න</p>
+                    </div>
+                </div>
+                <button onclick="closeApiKeyModal()" class="w-8 h-8 rounded-xl bg-studio-card hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 3-Step Easy Sinhala Guide -->
+            <div class="p-3.5 rounded-2xl bg-studio-bg border border-studio-border space-y-2 text-xs text-slate-300 sinhala-text">
+                <p class="font-bold text-emerald-400 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-info"></i> තත්පර 10න් නොමිලේ API Key එකක් ගන්න විදිහ:
+                </p>
+                <ol class="list-decimal list-inside space-y-1.5 text-[11px] text-slate-300 leading-relaxed">
+                    <li>
+                        පහළ තියෙන <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-studio-violet underline font-bold hover:text-indigo-300">Google AI Studio (Get API Key)</a> ලින්ක් එක ඔබලා Gmail එකෙන් Log වෙන්න.
+                    </li>
+                    <li>
+                        <span class="font-semibold text-white">"Create API key"</span> ඔබලා <code class="px-1.5 py-0.5 rounded bg-studio-card text-amber-300 font-mono">AIza...</code> වලින් පටන් ගන්න කේතය Copy කරගන්න.
+                    </li>
+                    <li>
+                        ඒ කේතය පහළ කොටුවේ Paste කරලා <span class="font-semibold text-emerald-400">"Save Key"</span> ඔබන්න. (මෙය ඔබේ Browser එකේ පමණක් ආරක්ෂිතව Save වේ).
+                    </li>
+                </ol>
+            </div>
+
+            <!-- Input Field -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                    <label for="geminiApiKeyInput" class="font-bold text-slate-200">Your Gemini API Key</label>
+                    <span id="modalKeyStateLabel" class="text-[11px] font-semibold text-slate-400">Not set</span>
+                </div>
+                <div class="relative flex items-center">
+                    <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-studio-violet pl-3.5 pr-10 py-2.5 text-xs font-mono text-white outline-none">
+                    <button type="button" onclick="toggleApiKeyVisibility()" id="toggleKeyVisBtn" class="absolute right-3 text-slate-400 hover:text-white text-xs" title="Show/Hide Key">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="flex items-center gap-2 pt-1">
+                <button type="button" onclick="saveCustomApiKey()" class="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-studio-indigo via-studio-violet to-emerald-500 hover:brightness-110 text-white font-bold text-xs shadow-lg shadow-violet-500/20 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Save Key</span>
+                </button>
+                <button type="button" onclick="testCustomApiKey()" id="testApiKeyBtn" class="py-2.5 px-3 rounded-xl bg-studio-card hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 text-xs font-semibold transition">
+                    Test
+                </button>
+                <button type="button" onclick="clearCustomApiKey()" class="py-2.5 px-3 rounded-xl bg-studio-card hover:bg-rose-950/50 text-rose-400 border border-studio-border text-xs font-semibold transition" title="Remove Saved Key">
+                    Clear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="bg-studio-card text-white px-4 py-2.5 rounded-2xl shadow-2xl border border-studio-border flex items-center gap-2.5 text-xs font-semibold">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMessage">Notification</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. STUDIO STATE & DOM REFERENCES
+        // =========================================================================
+        const STORAGE_API_KEY = 'sinhala_studio_gemini_api_key';
+        const videoEl = document.getElementById('sourceVideo');
+        const canvasEl = document.getElementById('previewCanvas');
+        const ctx = canvasEl.getContext('2d');
+
+        const appState = {
+            videoFile: null,
+            videoUrl: null,
+            isDemoMode: false,
+            demoPlaying: false,
+            demoStartTime: 0,
+            demoDuration: 12.0,
+            aspectRatio: 'original',
+            scriptMode: 'sinhala',
+            captions: [],
+            originalCaptions: [],
+            cumulativeSyncOffset: 0,
+            activeCaptionId: null,
+            isExporting: false,
+            style: {
+                animType: 'pop',
+                fontFamily: "'Noto Sans Sinhala', sans-serif",
+                fontSize: 42,
+                posY: 78,
+                textColor: '#FFFFFF',
+                highlightColor: '#FACC15',
+                strokeColor: '#090B10',
+                strokeWidth: 6,
+                bgOpacity: 0
+            }
+        };
+
+        // =========================================================================
+        // 2. 60FPS RENDER LOOP & API KEY STATUS INITIALIZATION
+        // =========================================================================
+        window.onload = () => {
+            refreshApiKeyStatusUI();
+            requestAnimationFrame(renderLoop);
+        };
+
+        function getCurrentTime() {
+            if (appState.isDemoMode) {
+                if (appState.demoPlaying) {
+                    const elapsed = (performance.now() - appState.demoStartTime) / 1000;
+                    if (elapsed >= appState.demoDuration) {
+                        appState.demoPlaying = false;
+                        updatePlayPauseIcon(false);
+                        return appState.demoDuration;
+                    }
+                    return elapsed;
+                }
+                return parseFloat(document.getElementById('timelineScrubber').value) || 0;
+            }
+            return videoEl.currentTime || 0;
+        }
+
+        function getDuration() {
+            if (appState.isDemoMode) return appState.demoDuration;
+            return (videoEl.duration && isFinite(videoEl.duration)) ? videoEl.duration : 0;
+        }
+
+        function updateCanvasDimensions() {
+            let targetW = 720;
+            let targetH = 1280;
+
+            if (appState.aspectRatio === '9:16') {
+                targetW = 720;
+                targetH = 1280;
+            } else if (appState.aspectRatio === '16:9') {
+                targetW = 1280;
+                targetH = 720;
+            } else if (appState.aspectRatio === '1:1') {
+                targetW = 1080;
+                targetH = 1080;
+            } else if (!appState.isDemoMode && videoEl.videoWidth && videoEl.videoHeight) {
+                targetW = videoEl.videoWidth;
+                targetH = videoEl.videoHeight;
+            }
+
+            if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
+                canvasEl.width = targetW;
+                canvasEl.height = targetH;
+            }
+        }
+
+        function renderLoop() {
+            try {
+                if (appState.videoUrl || appState.isDemoMode) {
+                    updateCanvasDimensions();
+                    const curTime = getCurrentTime();
+                    const totalDur = getDuration();
+                    syncTimelineUI(curTime, totalDur);
+                    drawVideoFrame(curTime);
+                    drawAnimatedCaptions(curTime);
+                }
+            } catch (err) {
+                console.error('Render loop error:', err);
+            }
+            requestAnimationFrame(renderLoop);
+        }
+
+        function getEffectiveApiKey() {
+            const savedKey = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
+            const builtInKey = "";
+            return savedKey || builtInKey;
+        }
+
+        function isExternallyHostedWithoutKey() {
+            const savedKey = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
+            const builtInKey = "";
+            const isExternalHost = !['localhost', '127.0.0.1', ''].includes(window.location.hostname)
+                && !window.location.hostname.includes('googleusercontent')
+                && !window.location.hostname.includes('webcontainer')
+                && !window.location.hostname.includes('stackblitz');
+            return !savedKey && !builtInKey && isExternalHost;
+        }
+
+        function refreshApiKeyStatusUI() {
+            const savedKey = (localStorage.getItem(STORAGE_API_KEY) || '').trim();
+            const dot = document.getElementById('apiKeyStatusDot');
+            const stateLabel = document.getElementById('modalKeyStateLabel');
+            if (!dot) return;
+
+            if (savedKey) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400';
+                if (stateLabel) {
+                    stateLabel.textContent = 'Custom Key Active ✓';
+                    stateLabel.className = 'text-[11px] font-bold text-emerald-400';
+                }
+            } else if (isExternallyHostedWithoutKey()) {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                if (stateLabel) {
+                    stateLabel.textContent = 'Key Needed for Public Link';
+                    stateLabel.className = 'text-[11px] font-bold text-amber-400';
+                }
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                if (stateLabel) {
+                    stateLabel.textContent = 'Preview Mode Ready (Optional Custom Key)';
+                    stateLabel.className = 'text-[11px] font-semibold text-slate-400';
+                }
+            }
+        }
+
+        function openApiKeyModal() {
+            const savedKey = localStorage.getItem(STORAGE_API_KEY) || '';
+            document.getElementById('geminiApiKeyInput').value = savedKey;
+            refreshApiKeyStatusUI();
+            document.getElementById('apiKeyModal').classList.remove('hidden');
+        }
+
+        function closeApiKeyModal() {
+            document.getElementById('apiKeyModal').classList.add('hidden');
+        }
+
+        function toggleApiKeyVisibility() {
+            const inp = document.getElementById('geminiApiKeyInput');
+            const btn = document.getElementById('toggleKeyVisBtn');
+            if (inp.type === 'password') {
+                inp.type = 'text';
+                btn.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
+            } else {
+                inp.type = 'password';
+                btn.innerHTML = '<i class="fa-regular fa-eye"></i>';
+            }
+        }
+
+        function saveCustomApiKey() {
+            const val = document.getElementById('geminiApiKeyInput').value.trim();
+            if (!val) {
+                showToast('කරුණාකර Gemini API Key එක Paste කරන්න! (Enter API Key)', 'error');
+                return;
+            }
+            localStorage.setItem(STORAGE_API_KEY, val);
+            refreshApiKeyStatusUI();
+            closeApiKeyModal();
+            showToast('Gemini API Key saved! දැන් Auto-Captions පාවිච්චි කරන්න පුළුවන් ✨', 'success');
+        }
+
+        function clearCustomApiKey() {
+            localStorage.removeItem(STORAGE_API_KEY);
+            document.getElementById('geminiApiKeyInput').value = '';
+            refreshApiKeyStatusUI();
+            showToast('Saved API Key removed.', 'success');
+        }
+
+        async function testCustomApiKey() {
+            const val = document.getElementById('geminiApiKeyInput').value.trim() || getEffectiveApiKey();
+            if (!val) {
+                showToast('Test කරන්න පළමුව API Key එක Paste කරන්න!', 'error');
+                return;
+            }
+            const btn = document.getElementById('testApiKeyBtn');
+            btn.disabled = true;
+            btn.textContent = '...';
+            try {
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(val)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: 'Reply with OK' }] }]
+                    })
+                });
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    throw new Error(errData.error?.message || `HTTP ${res.status}`);
+                }
+                localStorage.setItem(STORAGE_API_KEY, val);
+                refreshApiKeyStatusUI();
+                showToast('API Key is valid & active! ✅', 'success');
+            } catch (err) {
+                showToast('Invalid API Key: ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Test';
+            }
+        }
+
+        function drawVideoFrame(t) {
+            const cw = canvasEl.width;
+            const ch = canvasEl.height;
+
+            ctx.fillStyle = '#080A0E';
+            ctx.fillRect(0, 0, cw, ch);
+
+            if (appState.isDemoMode) {
+                const grad = ctx.createLinearGradient(0, 0, cw, ch);
+                const shift = Math.sin(t * 0.8) * 0.15;
+                grad.addColorStop(0, '#0F172A');
+                grad.addColorStop(0.5 + shift, '#312E81');
+                grad.addColorStop(1, '#065F46');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, cw, ch);
+
+                // Animated audio equalizer rings
+                ctx.save();
+                ctx.strokeStyle = 'rgba(139, 92, 246, 0.25)';
+                ctx.lineWidth = 4;
+                for (let i = 1; i <= 3; i++) {
+                    const radius = (Math.min(cw, ch) * 0.16 * i) + Math.sin(t * 4.5 + i) * 18;
+                    ctx.beginPath();
+                    ctx.arc(cw / 2, ch * 0.42, Math.max(10, radius), 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Subtle center waveform bars
+                const barCount = 15;
+                const barW = Math.max(6, cw * 0.01);
+                const gap = barW * 1.4;
+                const totalW = barCount * barW + (barCount - 1) * gap;
+                let bx = (cw - totalW) / 2;
+                for (let b = 0; b < barCount; b++) {
+                    const bh = 25 + Math.abs(Math.sin(t * 6 + b * 0.7)) * 85;
+                    ctx.fillStyle = b % 2 === 0 ? 'rgba(16, 185, 129, 0.65)' : 'rgba(139, 92, 246, 0.65)';
+                    roundRect(ctx, bx, ch * 0.42 - bh / 2, barW, bh, barW / 2);
+                    ctx.fill();
+                    bx += barW + gap;
+                }
+
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('🇱🇰 SINHALA STUDIO DEMO CLIP', cw / 2, ch * 0.12);
+                ctx.restore();
+                return;
+            }
+
+            if (videoEl.readyState >= 2) {
+                const vw = videoEl.videoWidth;
+                const vh = videoEl.videoHeight;
+
+                const scaleFill = Math.max(cw / vw, ch / vh);
+                const bw = vw * scaleFill;
+                const bh = vh * scaleFill;
+                ctx.save();
+                ctx.filter = 'blur(24px) brightness(0.45)';
+                ctx.drawImage(videoEl, (cw - bw) / 2, (ch - bh) / 2, bw, bh);
+                ctx.restore();
+
+                const scaleFit = Math.min(cw / vw, ch / vh);
+                const fw = vw * scaleFit;
+                const fh = vh * scaleFit;
+                ctx.drawImage(videoEl, (cw - fw) / 2, (ch - fh) / 2, fw, fh);
+            }
+        }
+
+        // =========================================================================
+        // 4. CAPCUT-STYLE 60FPS ANIMATED CAPTION ENGINE
+        // =========================================================================
+        function drawAnimatedCaptions(currentTime) {
+            const activeSeg = appState.captions.find(c => currentTime >= c.start && currentTime <= c.end);
+            const miniSub = document.getElementById('miniLiveSubtitle');
+
+            if (!activeSeg) {
+                if (appState.activeCaptionId !== null) {
+                    appState.activeCaptionId = null;
+                    highlightActiveTimelineRow(null);
+                    miniSub.textContent = '...';
+                }
+                return;
+            }
+
+            if (appState.activeCaptionId !== activeSeg.id) {
+                appState.activeCaptionId = activeSeg.id;
+                highlightActiveTimelineRow(activeSeg.id);
+                miniSub.textContent = activeSeg.text;
+            }
+
+            const cw = canvasEl.width;
+            const ch = canvasEl.height;
+            const style = appState.style;
+
+            const scaleFactor = Math.min(cw, ch) / 720;
+            const fontSize = Math.round(style.fontSize * scaleFactor);
+            const centerX = cw / 2;
+            const centerY = ch * (style.posY / 100);
+
+            const words = getSegmentWords(activeSeg);
+            const elapsedInSeg = Math.max(0, currentTime - activeSeg.start);
+
+            ctx.save();
+            ctx.font = `800 ${fontSize}px ${style.fontFamily}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // Segment-level entrance curves
+            let globalScale = 1;
+            let offsetY = 0;
+            let globalAlpha = 1;
+
+            if (style.animType === 'pop') {
+                const p = Math.min(1, elapsedInSeg / 0.18);
+                globalScale = p < 0.65 
+                    ? 0.72 + (0.42 * (p / 0.65)) 
+                    : 1.14 - (0.14 * ((p - 0.65) / 0.35));
+            } else if (style.animType === 'slide') {
+                const p = Math.min(1, elapsedInSeg / 0.22);
+                const ease = 1 - Math.pow(1 - p, 3);
+                offsetY = (1 - ease) * (36 * scaleFactor);
+                globalAlpha = ease;
+            }
+
+            ctx.globalAlpha = globalAlpha;
+            ctx.translate(centerX, centerY + offsetY);
+            ctx.scale(globalScale, globalScale);
+
+            const maxLineWidth = cw * 0.86;
+            const lines = wrapWordsIntoLines(words, maxLineWidth);
+            const lineHeight = fontSize * 1.35;
+            const totalHeight = lines.length * lineHeight;
+            const startY = -totalHeight / 2 + lineHeight / 2;
+
+            // Optional Translucent Backdrop Box
+            if (style.bgOpacity > 0) {
+                let maxW = 0;
+                lines.forEach(line => {
+                    const lw = measureLineWidth(line);
+                    if (lw > maxW) maxW = lw;
+                });
+                const padX = fontSize * 0.55;
+                const padY = fontSize * 0.35;
+                ctx.fillStyle = `rgba(10, 12, 18, ${style.bgOpacity / 100})`;
+                roundRect(ctx, -maxW / 2 - padX, -totalHeight / 2 - padY, maxW + padX * 2, totalHeight + padY * 2, 18 * scaleFactor);
+                ctx.fill();
+            }
+
+            // Render each line & word
+            lines.forEach((lineWords, lineIdx) => {
+                const y = startY + lineIdx * lineHeight;
+                const lineWidth = measureLineWidth(lineWords);
+                let cursorX = -lineWidth / 2;
+
+                lineWords.forEach((wObj) => {
+                    const isSpokenYet = currentTime >= wObj.start;
+                    const isCurrentWord = currentTime >= wObj.start && currentTime <= wObj.end;
+
+                    const wordMetrics = ctx.measureText(wObj.word + ' ');
+                    const wordW = ctx.measureText(wObj.word).width;
+                    const spaceW = wordMetrics.width - wordW;
+                    const wordCenterX = cursorX + wordW / 2;
+
+                    // Word Reveal & Typewriter hide unspoken words until their timestamp
+                    if ((style.animType === 'reveal' || style.animType === 'typewriter') && !isSpokenYet) {
+                        cursorX += wordW + spaceW;
+                        return;
+                    }
+
+                    ctx.save();
+                    ctx.translate(wordCenterX, y);
+
+                    // Word-level pop-in animation
+                    if (style.animType === 'reveal' && isSpokenYet) {
+                        const wp = Math.min(1, (currentTime - wObj.start) / 0.14);
+                        const wScale = wp < 0.7 ? 0.55 + (0.6 * (wp / 0.7)) : 1.15 - (0.15 * ((wp - 0.7) / 0.3));
+                        ctx.scale(wScale, wScale);
+                    } else if (isCurrentWord && (style.animType === 'karaoke' || style.animType === 'pop' || style.animType === 'neon')) {
+                        const wordProgress = Math.min(1, (currentTime - wObj.start) / 0.12);
+                        const wordScale = 1 + 0.14 * Math.sin(wordProgress * Math.PI * 0.8);
+                        ctx.scale(wordScale, wordScale);
+                    }
+
+                    // Karaoke Pill Background behind active word
+                    if (isCurrentWord && style.animType === 'karaoke') {
+                        const pillPadX = fontSize * 0.24;
+                        const pillPadY = fontSize * 0.18;
+                        ctx.fillStyle = style.highlightColor;
+                        roundRect(ctx, -wordW / 2 - pillPadX, -fontSize * 0.55 - pillPadY / 2, wordW + pillPadX * 2, fontSize * 1.1 + pillPadY, 12 * scaleFactor);
+                        ctx.fill();
+                    }
+
+                    // Neon Glow Shadow
+                    if (style.animType === 'neon') {
+                        ctx.shadowColor = isCurrentWord ? style.highlightColor : '#06B6D4';
+                        ctx.shadowBlur = isCurrentWord ? 30 : 14;
+                    } else {
+                        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+                        ctx.shadowBlur = 10;
+                        ctx.shadowOffsetY = 4;
+                    }
+
+                    // Outline Stroke
+                    if (style.strokeWidth > 0 && !(isCurrentWord && style.animType === 'karaoke')) {
+                        ctx.lineJoin = 'round';
+                        ctx.miterLimit = 2;
+                        ctx.lineWidth = Math.max(2, style.strokeWidth * scaleFactor * 1.2);
+                        ctx.strokeStyle = style.strokeColor;
+                        ctx.strokeText(wObj.word, 0, 0);
+                    }
+
+                    // Word Fill Color
+                    if (isCurrentWord && style.animType === 'karaoke') {
+                        ctx.fillStyle = '#090B10';
+                    } else if (isCurrentWord) {
+                        ctx.fillStyle = style.highlightColor;
+                    } else {
+                        ctx.fillStyle = style.textColor;
+                    }
+
+                    ctx.fillText(wObj.word, 0, 0);
+                    ctx.restore();
+
+                    cursorX += wordW + spaceW;
+                });
+            });
+
+            ctx.restore();
+        }
+
+        function getSegmentWords(seg) {
+            if (seg.words && seg.words.length > 0) return seg.words;
+            const rawWords = seg.text.trim().split(/\s+/);
+            const segDur = Math.max(0.2, seg.end - seg.start);
+            const step = segDur / rawWords.length;
+            return rawWords.map((w, i) => ({
+                word: w,
+                start: seg.start + i * step,
+                end: seg.start + (i + 1) * step
+            }));
+        }
+
+        function wrapWordsIntoLines(words, maxWidth) {
+            const lines = [];
+            let currentLine = [];
+            let currentWidth = 0;
+            const spaceW = ctx.measureText(' ').width;
+
+            words.forEach(wObj => {
+                const wWidth = ctx.measureText(wObj.word).width;
+                if (currentLine.length > 0 && currentWidth + spaceW + wWidth > maxWidth) {
+                    lines.push(currentLine);
+                    currentLine = [wObj];
+                    currentWidth = wWidth;
+                } else {
+                    currentLine.push(wObj);
+                    currentWidth += (currentLine.length > 1 ? spaceW : 0) + wWidth;
+                }
+            });
+            if (currentLine.length > 0) lines.push(currentLine);
+            return lines;
+        }
+
+        function measureLineWidth(lineWords) {
+            const spaceW = ctx.measureText(' ').width;
+            return lineWords.reduce((acc, wObj, idx) => {
+                return acc + ctx.measureText(wObj.word).width + (idx > 0 ? spaceW : 0);
+            }, 0);
+        }
+
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        // =========================================================================
+        // 5. VIDEO UPLOAD, DEMO CLIP & 16kHz MONO AUDIO EXTRACTION
+        // =========================================================================
+        function handleDragOver(e) {
+            e.preventDefault();
+            document.getElementById('dropzonePrompt').classList.add('border-studio-violet', 'bg-studio-card');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            document.getElementById('dropzonePrompt').classList.remove('border-studio-violet', 'bg-studio-card');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            document.getElementById('dropzonePrompt').classList.remove('border-studio-violet', 'bg-studio-card');
+            const file = e.dataTransfer?.files?.[0];
+            if (file && file.type.startsWith('video/')) {
+                loadVideoFile(file);
+            } else {
+                showToast('Please drop a valid video file (MP4, WebM, MOV)', 'error');
+            }
+        }
+
+        function handleVideoUpload(e) {
+            const file = e.target.files?.[0];
+            if (file) loadVideoFile(file);
+        }
+
+        function loadVideoFile(file) {
+            if (appState.videoUrl) URL.revokeObjectURL(appState.videoUrl);
+            appState.videoFile = file;
+            appState.videoUrl = URL.createObjectURL(file);
+            appState.isDemoMode = false;
+            appState.demoPlaying = false;
+
+            videoEl.src = appState.videoUrl;
+            videoEl.load();
+
+            videoEl.onloadedmetadata = () => {
+                document.getElementById('dropzonePrompt').classList.add('hidden');
+                document.getElementById('canvasContainer').classList.remove('hidden');
+                document.getElementById('timelineScrubber').max = videoEl.duration;
+                document.getElementById('durationLabel').textContent = formatTimecode(videoEl.duration);
+
+                const metaBadge = document.getElementById('videoMetaBadge');
+                metaBadge.textContent = `${videoEl.videoWidth}x${videoEl.videoHeight} • ${formatTimecode(videoEl.duration)}`;
+                metaBadge.classList.remove('hidden');
+                renderScrubberMarkers();
+
+                showToast('Video ready! Click "Generate Auto-Captions" ✨', 'success');
+            };
+        }
+
+        function loadSampleDemo() {
+            appState.isDemoMode = true;
+            appState.videoFile = null;
+            appState.videoUrl = null;
+            appState.demoDuration = 12.0;
+            appState.demoStartTime = performance.now();
+            appState.demoPlaying = true;
+
+            document.getElementById('dropzonePrompt').classList.add('hidden');
+            document.getElementById('canvasContainer').classList.remove('hidden');
+            document.getElementById('timelineScrubber').max = 12.0;
+            document.getElementById('durationLabel').textContent = '00:12.0';
+            document.getElementById('videoMetaBadge').textContent = 'DEMO • 1080x1920';
+            document.getElementById('videoMetaBadge').classList.remove('hidden');
+            updatePlayPauseIcon(true);
+
+            const demoData = {
+                sinhala: [
+                    {
+                        id: 1, start: 0.2, end: 3.0,
+                        text: 'ආයුබෝවන් යාළුවනේ! කොහොමද ඔයාලට?',
+                        words: [
+                            { word: 'ආයුබෝවන්', start: 0.2, end: 1.0 },
+                            { word: 'යාළුවනේ!', start: 1.0, end: 1.7 },
+                            { word: 'කොහොමද', start: 1.7, end: 2.3 },
+                            { word: 'ඔයාලට?', start: 2.3, end: 3.0 }
+                        ]
+                    },
+                    {
+                        id: 2, start: 3.1, end: 6.2,
+                        text: 'අද අපි ආවා ලස්සන නුවරඑළියේ ට්‍රිප් එකක්!',
+                        words: [
+                            { word: 'අද', start: 3.1, end: 3.5 },
+                            { word: 'අපි', start: 3.5, end: 3.9 },
+                            { word: 'ආවා', start: 3.9, end: 4.4 },
+                            { word: 'ලස්සන', start: 4.4, end: 5.0 },
+                            { word: 'නුවරඑළියේ', start: 5.0, end: 5.6 },
+                            { word: 'ට්‍රිප් එකක්!', start: 5.6, end: 6.2 }
+                        ]
+                    },
+                    {
+                        id: 3, start: 6.3, end: 9.2,
+                        text: 'මේ වගේ සුපිරි වීඩියෝ බලන්න Follow කරන්න 🔥',
+                        words: [
+                            { word: 'මේ වගේ', start: 6.3, end: 7.0 },
+                            { word: 'සුපිරි වීඩියෝ', start: 7.0, end: 7.8 },
+                            { word: 'බලන්න', start: 7.8, end: 8.4 },
+                            { word: 'Follow කරන්න 🔥', start: 8.4, end: 9.2 }
+                        ]
+                    },
+                    {
+                        id: 4, start: 9.3, end: 11.8,
+                        text: 'ජීවිතේ විඳින්න, සතුටින් ඉන්න! ❤️',
+                        words: [
+                            { word: 'ජීවිතේ', start: 9.3, end: 10.0 },
+                            { word: 'විඳින්න,', start: 10.0, end: 10.7 },
+                            { word: 'සතුටින්', start: 10.7, end: 11.3 },
+                            { word: 'ඉන්න! ❤️', start: 11.3, end: 11.8 }
+                        ]
+                    }
+                ],
+                singlish: [
+                    {
+                        id: 1, start: 0.2, end: 3.0,
+                        text: 'Ayubowan yaluwane! Kohomada oyalata?',
+                        words: [
+                            { word: 'Ayubowan', start: 0.2, end: 1.0 },
+                            { word: 'yaluwane!', start: 1.0, end: 1.7 },
+                            { word: 'Kohomada', start: 1.7, end: 2.3 },
+                            { word: 'oyalata?', start: 2.3, end: 3.0 }
+                        ]
+                    },
+                    {
+                        id: 2, start: 3.1, end: 6.2,
+                        text: 'Ada api awa lassana Nuwara Eliye trip ekak!',
+                        words: [
+                            { word: 'Ada', start: 3.1, end: 3.5 },
+                            { word: 'api', start: 3.5, end: 3.9 },
+                            { word: 'awa', start: 3.9, end: 4.4 },
+                            { word: 'lassana', start: 4.4, end: 5.0 },
+                            { word: 'Nuwara Eliye', start: 5.0, end: 5.6 },
+                            { word: 'trip ekak!', start: 5.6, end: 6.2 }
+                        ]
+                    },
+                    {
+                        id: 3, start: 6.3, end: 9.2,
+                        text: 'Me wage supiri video balanna Follow karanna 🔥',
+                        words: [
+                            { word: 'Me wage', start: 6.3, end: 7.0 },
+                            { word: 'supiri video', start: 7.0, end: 7.8 },
+                            { word: 'balanna', start: 7.8, end: 8.4 },
+                            { word: 'Follow karanna 🔥', start: 8.4, end: 9.2 }
+                        ]
+                    },
+                    {
+                        id: 4, start: 9.3, end: 11.8,
+                        text: 'Jiwithe windinna, sathutin inna! ❤️',
+                        words: [
+                            { word: 'Jiwithe', start: 9.3, end: 10.0 },
+                            { word: 'windinna,', start: 10.0, end: 10.7 },
+                            { word: 'sathutin', start: 10.7, end: 11.3 },
+                            { word: 'inna! ❤️', start: 11.3, end: 11.8 }
+                        ]
+                    }
+                ],
+                dual: [
+                    {
+                        id: 1, start: 0.2, end: 3.0,
+                        text: 'ආයුබෝවන් යාළුවනේ! (Ayubowan yaluwane!)',
+                        words: [
+                            { word: 'ආයුබෝවන්', start: 0.2, end: 0.9 },
+                            { word: 'යාළුවනේ!', start: 0.9, end: 1.6 },
+                            { word: '(Ayubowan', start: 1.6, end: 2.3 },
+                            { word: 'yaluwane!)', start: 2.3, end: 3.0 }
+                        ]
+                    },
+                    {
+                        id: 2, start: 3.1, end: 6.2,
+                        text: 'නුවරඑළියේ ට්‍රිප් එකක්! (Nuwara Eliye trip!)',
+                        words: [
+                            { word: 'නුවරඑළියේ', start: 3.1, end: 3.9 },
+                            { word: 'ට්‍රිප් එකක්!', start: 3.9, end: 4.7 },
+                            { word: '(Nuwara Eliye', start: 4.7, end: 5.5 },
+                            { word: 'trip!)', start: 5.5, end: 6.2 }
+                        ]
+                    },
+                    {
+                        id: 3, start: 6.3, end: 9.2,
+                        text: 'Follow කරන්න 🔥 (Follow karanna)',
+                        words: [
+                            { word: 'Follow', start: 6.3, end: 7.0 },
+                            { word: 'කරන්න 🔥', start: 7.0, end: 7.8 },
+                            { word: '(Follow', start: 7.8, end: 8.5 },
+                            { word: 'karanna)', start: 8.5, end: 9.2 }
+                        ]
+                    },
+                    {
+                        id: 4, start: 9.3, end: 11.8,
+                        text: 'සතුටින් ඉන්න! ❤️ (Sathutin inna!)',
+                        words: [
+                            { word: 'සතුටින්', start: 9.3, end: 10.0 },
+                            { word: 'ඉන්න! ❤️', start: 10.0, end: 10.6 },
+                            { word: '(Sathutin', start: 10.6, end: 11.2 },
+                            { word: 'inna!)', start: 11.2, end: 11.8 }
+                        ]
+                    }
+                ]
+            };
+
+            appState.captions = JSON.parse(JSON.stringify(demoData[appState.scriptMode] || demoData.sinhala));
+            appState.originalCaptions = JSON.parse(JSON.stringify(appState.captions));
+            appState.cumulativeSyncOffset = 0;
+            updateSyncOffsetBadge();
+            renderCaptionEditorList();
+            renderScrubberMarkers();
+            showToast('Loaded Sinhala Demo Clip with CapCut Animations! 🎬', 'success');
+        }
+
+        async function extractMonoWavBase64(file) {
+            const arrayBuffer = await file.arrayBuffer();
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const decoded = await audioCtx.decodeAudioData(arrayBuffer);
+
+            // Preserve exact 1:1 audio timeline duration (including leading silence before speech)
+            const exactDuration = (videoEl.duration && isFinite(videoEl.duration))
+                ? Math.max(decoded.duration, videoEl.duration)
+                : decoded.duration;
+            const targetRate = 16000;
+            const length = Math.ceil(exactDuration * targetRate);
+            const offlineCtx = new OfflineAudioContext(1, length, targetRate);
+
+            const source = offlineCtx.createBufferSource();
+            source.buffer = decoded;
+            source.connect(offlineCtx.destination);
+            source.start(0);
+
+            const renderedBuffer = await offlineCtx.startRendering();
+            const pcmData = renderedBuffer.getChannelData(0);
+            const wavBlob = encodeWAV(pcmData, targetRate);
+
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                    const base64 = reader.result.split(',')[1];
+                    resolve({ base64, duration: exactDuration });
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(wavBlob);
+            });
+        }
+
+        function encodeWAV(samples, sampleRate) {
+            const buffer = new ArrayBuffer(44 + samples.length * 2);
+            const view = new DataView(buffer);
+
+            const writeString = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, 36 + samples.length * 2, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeString(36, 'data');
+            view.setUint32(40, samples.length * 2, true);
+
+            let offset = 44;
+            for (let i = 0; i < samples.length; i++, offset += 2) {
+                const s = Math.max(-1, Math.min(1, samples[i]));
+                view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+            }
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        // =========================================================================
+        // 6. GEMINI API AUDIO TRANSCRIPTION WITH TIMESTAMPS
+        // =========================================================================
+        async function fetchWithRetry(url, options, maxRetries = 4) {
+            const delays = [1000, 2000, 4000, 8000];
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (!res.ok) {
+                        if (res.status === 429 || res.status >= 500) throw new Error(`HTTP ${res.status}`);
+                        const errJson = await res.json().catch(() => ({}));
+                        throw new Error(errJson.error?.message || `API Error ${res.status}`);
+                    }
+                    return await res.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(r => setTimeout(r, delays[attempt]));
+                }
+            }
+        }
+
+        async function transcribeVideoWithGemini() {
+            if (!appState.videoFile && !appState.isDemoMode) {
+                showToast('කරුණාකර පළමුව වීඩියෝවක් Upload කරන්න! (Upload a video first)', 'error');
+                document.getElementById('videoFileInput').click();
+                return;
+            }
+
+            if (appState.isDemoMode && !appState.videoFile) {
+                loadSampleDemo();
+                switchTab('captions');
+                return;
+            }
+
+            const apiKey = getEffectiveApiKey();
+            if (!apiKey && isExternallyHostedWithoutKey()) {
+                openApiKeyModal();
+                showToast('කරුණාකර පළමුව ඔබේ නොමිලේ ලැබෙන Gemini API Key එක ඇතුළත් කරන්න! 🔑', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('aiTranscribeBtn');
+            const statusBox = document.getElementById('aiStatusBox');
+            const statusTitle = document.getElementById('aiStatusTitle');
+            const statusSub = document.getElementById('aiStatusSub');
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+            statusBox.classList.remove('hidden');
+
+            try {
+                statusTitle.textContent = '1/2 Extracting exact 16kHz audio...';
+                statusSub.textContent = 'වීඩියෝවේ හඬ නිවැරදි කාලය සමඟ වෙන් කරමින් පවතී...';
+                const { base64: base64Audio, duration: audioDuration } = await extractMonoWavBase64(appState.videoFile);
+                const formattedDur = audioDuration.toFixed(2);
+
+                statusTitle.textContent = '2/2 Gemini AI syncing Sinhala timestamps...';
+                statusSub.textContent = 'කතා කරන නිවැරදි තත්පරය හඳුනාගෙන කැප්ෂන් සකසමින් පවතී...';
+
+                const pacing = document.getElementById('pacingSelect').value;
+                const chunkRule = pacing === 'short'
+                    ? 'Keep each caption segment short and punchy (2 to 4 words per line) ideal for CapCut TikTok/Reels.'
+                    : 'Keep each caption segment medium length (4 to 7 words per line).';
+
+                let scriptInstruction = '';
+                if (appState.scriptMode === 'sinhala') {
+                    scriptInstruction = 'Write the transcription strictly in clean, accurate Sinhala Unicode script (සිංහල අකුරු).';
+                } else if (appState.scriptMode === 'singlish') {
+                    scriptInstruction = 'Write the spoken Sinhala words phonetically in natural Sri Lankan Singlish (English letters, e.g., "Kohomada yaluwane").';
+                } else {
+                    scriptInstruction = 'Write each segment with Sinhala Unicode script followed by Singlish in parentheses.';
+                }
+
+                const systemPrompt = `You are an expert Sri Lankan Sinhala audio transcription and frame-accurate subtitle timing AI for CapCut-style video editing.
+The total audio duration is EXACTLY ${formattedDur} seconds (from 0.00s to ${formattedDur}s).
+CRITICAL TIMING RULES:
+1. Measure all timestamps strictly from the very beginning of the audio file (0.00s).
+2. If there is background music, ambient noise, breathing, or silence at the beginning of the clip before the speaker starts talking, DO NOT start the first caption at 0.00s—set "start" to the exact second when the first spoken syllable actually begins!
+3. Never compress or shift timestamps early; keep every segment's "start" and "end" tightly locked to the exact acoustic onset and offset of speech within [0.00, ${formattedDur}].
+4. Every word in "words" must have "start" and "end" strictly within its parent segment's [start, end] range.
+${scriptInstruction}
+${chunkRule}`;
+
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+                const payload = {
+                    contents: [{
+                        role: 'user',
+                        parts: [
+                            { text: `Transcribe this ${formattedDur}-second Sinhala audio into exact timestamped CapCut caption segments (0.00s to ${formattedDur}s), preserving any leading silence before dialogue begins.` },
+                            {
+                                inlineData: {
+                                    mimeType: 'audio/wav',
+                                    data: base64Audio
+                                }
+                            }
+                        ]
+                    }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        responseMimeType: 'application/json',
+                        responseSchema: {
+                            type: 'ARRAY',
+                            items: {
+                                type: 'OBJECT',
+                                properties: {
+                                    start: { type: 'NUMBER', description: 'Exact start time in seconds from 0.00' },
+                                    end: { type: 'NUMBER', description: 'Exact end time in seconds' },
+                                    text: { type: 'STRING', description: 'Full caption text for this segment' },
+                                    words: {
+                                        type: 'ARRAY',
+                                        items: {
+                                            type: 'OBJECT',
+                                            properties: {
+                                                word: { type: 'STRING' },
+                                                start: { type: 'NUMBER' },
+                                                end: { type: 'NUMBER' }
+                                            },
+                                            required: ['word', 'start', 'end']
+                                        }
+                                    }
+                                },
+                                required: ['start', 'end', 'text', 'words']
+                            }
+                        }
+                    }
+                };
+
+                const result = await fetchWithRetry(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawJson) throw new Error('No transcription returned');
+
+                const segments = JSON.parse(rawJson);
+                const maxDur = audioDuration || getDuration() || 9999;
+
+                appState.captions = segments.map((seg, idx) => {
+                    const safeStart = Math.max(0, Math.min(maxDur - 0.1, Number(seg.start) || 0));
+                    const safeEnd = Math.max(safeStart + 0.15, Math.min(maxDur, Number(seg.end) || (safeStart + 1.5)));
+                    const segSpan = safeEnd - safeStart;
+
+                    let cleanWords = [];
+                    if (Array.isArray(seg.words) && seg.words.length > 0) {
+                        const rawStep = segSpan / seg.words.length;
+                        cleanWords = seg.words.map((w, wIdx) => {
+                            const wStart = (typeof w.start === 'number' && w.start >= safeStart && w.start < safeEnd)
+                                ? w.start
+                                : safeStart + wIdx * rawStep;
+                            const wEnd = (typeof w.end === 'number' && w.end > wStart && w.end <= safeEnd)
+                                ? w.end
+                                : Math.min(safeEnd, wStart + rawStep);
+                            return { word: w.word, start: wStart, end: wEnd };
+                        });
+                    } else {
+                        const tokens = (seg.text || '').trim().split(/\s+/).filter(Boolean);
+                        const step = tokens.length ? segSpan / tokens.length : segSpan;
+                        cleanWords = tokens.map((t, wIdx) => ({
+                            word: t,
+                            start: safeStart + wIdx * step,
+                            end: safeStart + (wIdx + 1) * step
+                        }));
+                    }
+
+                    return {
+                        id: Date.now() + idx,
+                        start: Number(safeStart.toFixed(2)),
+                        end: Number(safeEnd.toFixed(2)),
+                        text: seg.text || '',
+                        words: cleanWords
+                    };
+                });
+
+                appState.originalCaptions = JSON.parse(JSON.stringify(appState.captions));
+                appState.cumulativeSyncOffset = 0;
+                updateSyncOffsetBadge();
+
+                renderCaptionEditorList();
+                renderScrubberMarkers();
+                switchTab('captions');
+                videoEl.currentTime = 0;
+                videoEl.play().catch(() => {});
+                updatePlayPauseIcon(true);
+                showToast(`Generated ${appState.captions.length} synced Sinhala lines! 🎉`, 'success');
+
+            } catch (err) {
+                console.error('Transcription failed:', err);
+                const msg = String(err.message || '');
+                if (msg.includes('API key') || msg.includes('400') || msg.includes('403') || msg.includes('PERMISSION_DENIED')) {
+                    openApiKeyModal();
+                    showToast('කරුණාකර වලංගු Gemini API Key එකක් ඇතුළත් කරන්න! 🔑', 'error');
+                } else {
+                    showToast('Transcription error: ' + msg, 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                statusBox.classList.add('hidden');
+            }
+        }
+
+        // =========================================================================
+        // 7. INTERACTIVE TIMELINE, SCRUBBER MARKERS & CAPTION EDITOR
+        // =========================================================================
+        function renderScrubberMarkers() {
+            const container = document.getElementById('scrubberMarkers');
+            const totalDur = getDuration();
+            if (!totalDur || appState.captions.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            container.innerHTML = appState.captions.map(cap => {
+                const leftPct = Math.min(100, Math.max(0, (cap.start / totalDur) * 100));
+                const widthPct = Math.min(100 - leftPct, Math.max(0.8, ((cap.end - cap.start) / totalDur) * 100));
+                return `<div style="left:${leftPct}%;width:${widthPct}%" class="absolute top-0 bottom-0 bg-emerald-400/50 rounded-full"></div>`;
+            }).join('');
+        }
+
+        function renderCaptionEditorList() {
+            const container = document.getElementById('captionsListContainer');
+            document.getElementById('captionCountBadge').textContent = appState.captions.length;
+
+            if (appState.captions.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 px-4 text-slate-500">
+                        <i class="fa-solid fa-closed-captioning text-3xl mb-2 opacity-40"></i>
+                        <p class="text-xs font-semibold text-slate-400">No captions yet</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = appState.captions.map((cap, idx) => `
+                <div id="capRow-${cap.id}" onclick="seekToTime(${cap.start})" class="cap-row p-3 rounded-2xl bg-studio-card border border-studio-border hover:border-slate-600 transition cursor-pointer space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5" onclick="event.stopPropagation()">
+                        <div class="flex items-center gap-1 text-[11px] font-mono">
+                            <span class="px-1.5 py-0.5 rounded bg-studio-bg text-studio-violet font-bold">#${idx + 1}</span>
+                            <button onclick="adjustTiming(${cap.id}, 'start', -0.1)" class="px-1.5 py-0.5 rounded bg-studio-bg hover:bg-slate-800 text-slate-400" title="Start 0.1s earlier">-0.1</button>
+                            <span class="text-slate-200 font-semibold">${cap.start.toFixed(1)}s</span>
+                            <button onclick="adjustTiming(${cap.id}, 'start', 0.1)" class="px-1.5 py-0.5 rounded bg-studio-bg hover:bg-slate-800 text-slate-400" title="Start 0.1s later">+0.1</button>
+                            <span class="text-slate-500">→</span>
+                            <button onclick="adjustTiming(${cap.id}, 'end', -0.1)" class="px-1.5 py-0.5 rounded bg-studio-bg hover:bg-slate-800 text-slate-400" title="End 0.1s earlier">-0.1</button>
+                            <span class="text-slate-200 font-semibold">${cap.end.toFixed(1)}s</span>
+                            <button onclick="adjustTiming(${cap.id}, 'end', 0.1)" class="px-1.5 py-0.5 rounded bg-studio-bg hover:bg-slate-800 text-slate-400" title="End 0.1s later">+0.1</button>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="snapEdgeToPlayhead(${cap.id}, 'start')" class="px-1.5 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold transition" title="Set Start time to current video position (පටන් ගන්න වෙලාව)">
+                                ⏱ In
+                            </button>
+                            <button onclick="snapEdgeToPlayhead(${cap.id}, 'end')" class="px-1.5 py-0.5 rounded bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-[10px] font-bold transition" title="Set End time to current video position (අවසන් වන වෙලාව)">
+                                ⏱ Out
+                            </button>
+                            <button onclick="deleteCaptionLine(${cap.id})" class="text-slate-500 hover:text-rose-400 text-xs px-1.5" title="Delete line">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <input 
+                        type="text" 
+                        value="${escapeAttr(cap.text)}" 
+                        onclick="event.stopPropagation(); seekToTime(${cap.start})"
+                        oninput="updateCaptionText(${cap.id}, this.value)"
+                        class="w-full rounded-xl bg-studio-bg border border-studio-border focus:border-studio-violet px-3 py-2 text-sm text-white sinhala-text outline-none"
+                    />
+                </div>
+            `).join('');
+        }
+
+        function shiftAllCaptions(delta) {
+            if (appState.captions.length === 0) {
+                showToast('No captions to sync yet!', 'error');
+                return;
+            }
+            const maxDur = getDuration() || 9999;
+            // Prevent shifting first caption below 0.0s
+            const minStart = Math.min(...appState.captions.map(c => c.start));
+            const effectiveDelta = delta < 0 ? Math.max(delta, -minStart) : delta;
+            if (Math.abs(effectiveDelta) < 0.001) return;
+
+            appState.captions.forEach(cap => {
+                cap.start = Number(Math.max(0, Math.min(maxDur - 0.1, cap.start + effectiveDelta)).toFixed(2));
+                cap.end = Number(Math.max(cap.start + 0.15, Math.min(maxDur, cap.end + effectiveDelta)).toFixed(2));
+                if (Array.isArray(cap.words)) {
+                    cap.words.forEach(w => {
+                        w.start = Number(Math.max(cap.start, Math.min(cap.end, w.start + effectiveDelta)).toFixed(2));
+                        w.end = Number(Math.max(w.start, Math.min(cap.end, w.end + effectiveDelta)).toFixed(2));
+                    });
+                }
+            });
+
+            appState.cumulativeSyncOffset = Number((appState.cumulativeSyncOffset + effectiveDelta).toFixed(2));
+            updateSyncOffsetBadge();
+            renderCaptionEditorList();
+            renderScrubberMarkers();
+        }
+
+        function syncFirstCaptionToPlayhead() {
+            if (appState.captions.length === 0) {
+                showToast('No captions generated yet!', 'error');
+                return;
+            }
+            const playhead = getCurrentTime();
+            const firstStart = appState.captions[0].start;
+            const delta = playhead - firstStart;
+            shiftAllCaptions(delta);
+            showToast(`Synced first caption to ${playhead.toFixed(1)}s! 🎯`, 'success');
+        }
+
+        function resetCaptionTiming() {
+            if (!appState.originalCaptions || appState.originalCaptions.length === 0) return;
+            appState.captions = JSON.parse(JSON.stringify(appState.originalCaptions));
+            appState.cumulativeSyncOffset = 0;
+            updateSyncOffsetBadge();
+            renderCaptionEditorList();
+            renderScrubberMarkers();
+            showToast('Restored original AI timestamps ↺', 'success');
+        }
+
+        function updateSyncOffsetBadge() {
+            const badge = document.getElementById('syncOffsetBadge');
+            if (!badge) return;
+            const val = appState.cumulativeSyncOffset;
+            badge.textContent = (val > 0 ? `+${val.toFixed(1)}s` : `${val.toFixed(1)}s`);
+        }
+
+        function snapEdgeToPlayhead(id, edge) {
+            const cap = appState.captions.find(c => c.id === id);
+            if (!cap) return;
+            const t = Number(getCurrentTime().toFixed(2));
+            if (edge === 'start') {
+                cap.start = t;
+                if (cap.end <= cap.start) cap.end = Number((cap.start + 0.5).toFixed(2));
+            } else {
+                cap.end = Math.max(Number((cap.start + 0.2).toFixed(2)), t);
+            }
+            updateCaptionText(id, cap.text);
+            renderCaptionEditorList();
+            renderScrubberMarkers();
+            showToast(`Set ${edge === 'start' ? 'Start (In)' : 'End (Out)'} to ${t.toFixed(1)}s`, 'success');
+        }
+
+        function highlightActiveTimelineRow(activeId) {
+            document.querySelectorAll('.cap-row').forEach(el => {
+                el.classList.remove('border-studio-violet', 'bg-studio-violet/15');
+                el.classList.add('border-studio-border', 'bg-studio-card');
+            });
+            if (activeId !== null) {
+                const activeEl = document.getElementById(`capRow-${activeId}`);
+                if (activeEl) {
+                    activeEl.classList.remove('border-studio-border', 'bg-studio-card');
+                    activeEl.classList.add('border-studio-violet', 'bg-studio-violet/15');
+                    activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            }
+        }
+
+        function updateCaptionText(id, newText) {
+            const cap = appState.captions.find(c => c.id === id);
+            if (!cap) return;
+            cap.text = newText;
+            const rawWords = newText.trim().split(/\s+/).filter(Boolean);
+            const dur = Math.max(0.2, cap.end - cap.start);
+            const step = rawWords.length ? dur / rawWords.length : dur;
+            cap.words = rawWords.map((w, i) => ({
+                word: w,
+                start: cap.start + i * step,
+                end: cap.start + (i + 1) * step
+            }));
+        }
+
+        function adjustTiming(id, field, delta) {
+            const cap = appState.captions.find(c => c.id === id);
+            if (!cap) return;
+            cap[field] = Math.max(0, Number((cap[field] + delta).toFixed(1)));
+            if (cap.end <= cap.start) cap.end = Number((cap.start + 0.3).toFixed(1));
+            updateCaptionText(id, cap.text);
+            renderCaptionEditorList();
+            renderScrubberMarkers();
+        }
+
+        function addNewCaptionLine() {
+            const now = getCurrentTime();
+            const newCap = {
+                id: Date.now(),
+                start: Number(now.toFixed(1)),
+                end: Number((now + 2.0).toFixed(1)),
+                text: 'නව සිංහල කැප්ෂන් පේළිය ✨',
+                words: []
+            };
+            updateCaptionText(newCap.id, newCap.text);
+            appState.captions.push(newCap);
+            appState.captions.sort((a, b) => a.start - b.start);
+            renderCaptionEditorList();
+            renderScrubberMarkers();
+        }
+
+        function deleteCaptionLine(id) {
+            appState.captions = appState.captions.filter(c => c.id !== id);
+            renderCaptionEditorList();
+            renderScrubberMarkers();
+        }
+
+        // =========================================================================
+        // 8. STYLE TEMPLATES & CUSTOMIZATION CONTROLS
+        // =========================================================================
+        function applyPreset(presetName) {
+            if (presetName === 'hormozi') {
+                appState.style = {
+                    ...appState.style,
+                    animType: 'pop',
+                    fontFamily: "'Noto Sans Sinhala', sans-serif",
+                    fontSize: 46,
+                    textColor: '#FFFFFF',
+                    highlightColor: '#FACC15',
+                    strokeColor: '#090B10',
+                    strokeWidth: 8,
+                    bgOpacity: 0
+                };
+            } else if (presetName === 'karaoke') {
+                appState.style = {
+                    ...appState.style,
+                    animType: 'karaoke',
+                    fontFamily: "'Noto Sans Sinhala', sans-serif",
+                    fontSize: 42,
+                    textColor: '#FFFFFF',
+                    highlightColor: '#EC4899',
+                    strokeColor: '#090B10',
+                    strokeWidth: 6,
+                    bgOpacity: 0
+                };
+            } else if (presetName === 'neon') {
+                appState.style = {
+                    ...appState.style,
+                    animType: 'neon',
+                    fontFamily: "'Gemunu Libre', sans-serif",
+                    fontSize: 48,
+                    textColor: '#E0F2FE',
+                    highlightColor: '#22D3EE',
+                    strokeColor: '#042F2E',
+                    strokeWidth: 4,
+                    bgOpacity: 0
+                };
+            } else if (presetName === 'minimal') {
+                appState.style = {
+                    ...appState.style,
+                    animType: 'slide',
+                    fontFamily: "'Noto Sans Sinhala', sans-serif",
+                    fontSize: 36,
+                    textColor: '#FFFFFF',
+                    highlightColor: '#34D399',
+                    strokeColor: '#090B10',
+                    strokeWidth: 0,
+                    bgOpacity: 80
+                };
+            }
+            syncStyleControlsUI();
+            showToast(`Applied ${presetName.toUpperCase()} template! 🎨`, 'success');
+        }
+
+        function syncStyleControlsUI() {
+            const s = appState.style;
+            document.getElementById('fontFamilySelect').value = s.fontFamily;
+            document.getElementById('fontSizeSlider').value = s.fontSize;
+            document.getElementById('fontSizeVal').textContent = s.fontSize + 'px';
+            document.getElementById('posYSlider').value = s.posY;
+            document.getElementById('posYVal').textContent = s.posY + '%';
+            document.getElementById('textColorPicker').value = s.textColor;
+            document.getElementById('textColorHex').textContent = s.textColor;
+            document.getElementById('highlightColorPicker').value = s.highlightColor;
+            document.getElementById('highlightColorHex').textContent = s.highlightColor;
+            document.getElementById('strokeColorPicker').value = s.strokeColor;
+            document.getElementById('strokeColorHex').textContent = s.strokeColor;
+            document.getElementById('strokeWidthSlider').value = s.strokeWidth;
+            document.getElementById('strokeWidthVal').textContent = s.strokeWidth + 'px';
+            document.getElementById('bgOpacitySlider').value = s.bgOpacity;
+            document.getElementById('bgOpacityVal').textContent = s.bgOpacity + '%';
+
+            document.querySelectorAll('.anim-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-studio-violet', 'bg-studio-violet/15', 'text-white', 'font-bold');
+                btn.classList.add('border', 'border-studio-border', 'bg-studio-card', 'text-slate-300', 'font-semibold');
+            });
+            const activeBtn = Array.from(document.querySelectorAll('.anim-btn')).find(b => b.getAttribute('onclick')?.includes(`'${s.animType}'`));
+            if (activeBtn) {
+                activeBtn.classList.remove('border', 'border-studio-border', 'bg-studio-card', 'text-slate-300', 'font-semibold');
+                activeBtn.classList.add('border-2', 'border-studio-violet', 'bg-studio-violet/15', 'text-white', 'font-bold');
+            }
+        }
+
+        function setAnimType(type, btn) {
+            appState.style.animType = type;
+            syncStyleControlsUI();
+        }
+
+        function updateStyle(key, val) {
+            appState.style[key] = val;
+            if (key === 'textColor') document.getElementById('textColorHex').textContent = val.toUpperCase();
+            if (key === 'highlightColor') document.getElementById('highlightColorHex').textContent = val.toUpperCase();
+            if (key === 'strokeColor') document.getElementById('strokeColorHex').textContent = val.toUpperCase();
+        }
+
+        // =========================================================================
+        // 9. PLAYBACK TRANSPORT, TABS & EXPORT (.WEBM VIDEO + .SRT SUBTITLES)
+        // =========================================================================
+        function togglePlayPause() {
+            if (!appState.videoUrl && !appState.isDemoMode) {
+                loadSampleDemo();
+                return;
+            }
+
+            if (appState.isDemoMode) {
+                if (appState.demoPlaying) {
+                    appState.demoPlaying = false;
+                    updatePlayPauseIcon(false);
+                } else {
+                    const current = parseFloat(document.getElementById('timelineScrubber').value) || 0;
+                    const startOffset = current >= appState.demoDuration ? 0 : current;
+                    appState.demoStartTime = performance.now() - startOffset * 1000;
+                    appState.demoPlaying = true;
+                    updatePlayPauseIcon(true);
+                }
+                return;
+            }
+
+            if (videoEl.paused) {
+                videoEl.play();
+                updatePlayPauseIcon(true);
+            } else {
+                videoEl.pause();
+                updatePlayPauseIcon(false);
+            }
+        }
+
+        videoEl.onended = () => updatePlayPauseIcon(false);
+
+        function updatePlayPauseIcon(isPlaying) {
+            const btn = document.getElementById('playPauseBtn');
+            btn.innerHTML = isPlaying
+                ? '<i class="fa-solid fa-pause"></i>'
+                : '<i class="fa-solid fa-play ml-0.5"></i>';
+        }
+
+        function seekVideo(val) {
+            const t = parseFloat(val);
+            if (appState.isDemoMode) {
+                appState.demoStartTime = performance.now() - t * 1000;
+                document.getElementById('currentTimeLabel').textContent = formatTimecode(t);
+                return;
+            }
+            if (videoEl.duration) videoEl.currentTime = t;
+        }
+
+        function seekToTime(t) {
+            document.getElementById('timelineScrubber').value = t;
+            seekVideo(t);
+        }
+
+        function skipTime(delta) {
+            const next = Math.max(0, Math.min(getDuration(), getCurrentTime() + delta));
+            seekToTime(next);
+        }
+
+        function toggleMute() {
+            videoEl.muted = !videoEl.muted;
+            document.getElementById('muteBtn').innerHTML = videoEl.muted
+                ? '<i class="fa-solid fa-volume-xmark text-rose-400"></i>'
+                : '<i class="fa-solid fa-volume-high"></i>';
+        }
+
+        function syncTimelineUI(currentTime, duration) {
+            if (!appState.isDemoMode || appState.demoPlaying) {
+                document.getElementById('timelineScrubber').value = currentTime;
+            }
+            document.getElementById('currentTimeLabel').textContent = formatTimecode(currentTime);
+            document.getElementById('durationLabel').textContent = formatTimecode(duration);
+        }
+
+        function setAspectRatio(ratio, btn) {
+            appState.aspectRatio = ratio;
+            document.querySelectorAll('.aspect-btn').forEach(b => {
+                b.classList.remove('bg-studio-violet', 'text-white', 'font-bold');
+                b.classList.add('bg-studio-card', 'text-slate-300', 'font-semibold', 'border', 'border-studio-border');
+            });
+            btn.classList.remove('bg-studio-card', 'text-slate-300', 'font-semibold', 'border', 'border-studio-border');
+            btn.classList.add('bg-studio-violet', 'text-white', 'font-bold');
+        }
+
+        function selectScriptMode(mode, btn) {
+            appState.scriptMode = mode;
+            document.querySelectorAll('.script-mode-btn').forEach(b => {
+                b.classList.remove('border-2', 'border-studio-violet', 'bg-studio-violet/15', 'text-white');
+                b.classList.add('border', 'border-studio-border', 'bg-studio-bg', 'text-slate-300');
+            });
+            btn.classList.remove('border', 'border-studio-border', 'bg-studio-bg', 'text-slate-300');
+            btn.classList.add('border-2', 'border-studio-violet', 'bg-studio-violet/15', 'text-white');
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tabContent-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('bg-studio-card', 'text-studio-violet', 'border', 'border-studio-border', 'font-bold');
+                btn.classList.add('text-slate-400', 'font-semibold');
+            });
+            const active = document.getElementById(`tabBtn-${tabName}`);
+            active.classList.remove('text-slate-400', 'font-semibold');
+            active.classList.add('bg-studio-card', 'text-studio-violet', 'border', 'border-studio-border', 'font-bold');
+        }
+
+        function exportSRT() {
+            if (appState.captions.length === 0) {
+                showToast('No captions to export yet!', 'error');
+                return;
+            }
+            const srtContent = appState.captions.map((cap, idx) => {
+                return `${idx + 1}\n${formatSrtTimestamp(cap.start)} --> ${formatSrtTimestamp(cap.end)}\n${cap.text}\n`;
+            }).join('\n');
+
+            const blob = new Blob([srtContent], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sinhala-captions.srt';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Downloaded sinhala-captions.srt! 📄', 'success');
+        }
+
+        async function startVideoExport() {
+            if (!appState.videoUrl && !appState.isDemoMode) {
+                showToast('Upload a video or load demo first!', 'error');
+                return;
+            }
+            if (appState.isExporting) return;
+
+            appState.isExporting = true;
+            const overlay = document.getElementById('exportOverlay');
+            const progBar = document.getElementById('exportProgressBar');
+            const progText = document.getElementById('exportPercentText');
+            overlay.classList.remove('hidden');
+
+            const stream = canvasEl.captureStream(60);
+            if (!appState.isDemoMode && videoEl.captureStream) {
+                try {
+                    const vStream = videoEl.captureStream();
+                    vStream.getAudioTracks().forEach(track => stream.addTrack(track));
+                } catch (e) {}
+            }
+
+            const chunks = [];
+            const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+                ? 'video/webm;codecs=vp9'
+                : 'video/webm';
+
+            const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6000000 });
+            recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+
+            recorder.onstop = () => {
+                const blob = new Blob(chunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sinhala-captioned-video.webm';
+                a.click();
+                URL.revokeObjectURL(url);
+
+                appState.isExporting = false;
+                overlay.classList.add('hidden');
+                updatePlayPauseIcon(false);
+                showToast('Export complete! Video downloaded 🎬', 'success');
+            };
+
+            const totalDur = getDuration();
+            recorder.start();
+
+            if (appState.isDemoMode) {
+                appState.demoStartTime = performance.now();
+                appState.demoPlaying = true;
+            } else {
+                videoEl.currentTime = 0;
+                await videoEl.play();
+            }
+
+            const trackProgress = setInterval(() => {
+                const cur = getCurrentTime();
+                const pct = Math.min(100, Math.round((cur / totalDur) * 100));
+                progBar.style.width = pct + '%';
+                progText.textContent = pct + '%';
+
+                if (cur >= totalDur - 0.05 || (!appState.isDemoMode && videoEl.ended)) {
+                    clearInterval(trackProgress);
+                    if (!appState.isDemoMode) videoEl.pause();
+                    appState.demoPlaying = false;
+                    recorder.stop();
+                }
+            }, 100);
+        }
+
+        function copyAllTranscript() {
+            if (appState.captions.length === 0) {
+                showToast('No captions generated yet!', 'error');
+                return;
+            }
+            const fullText = appState.captions.map(c => c.text).join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = fullText;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Full Sinhala transcript copied! 📋', 'success');
+        }
+
+        // =========================================================================
+        // 10. FORMATTING & UI HELPERS
+        // =========================================================================
+        function formatTimecode(sec) {
+            if (!isFinite(sec) || sec < 0) sec = 0;
+            const mins = Math.floor(sec / 60);
+            const secs = Math.floor(sec % 60);
+            const tenths = Math.floor((sec % 1) * 10);
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+        }
+
+        function formatSrtTimestamp(sec) {
+            const hrs = Math.floor(sec / 3600);
+            const mins = Math.floor((sec % 3600) / 60);
+            const secs = Math.floor(sec % 60);
+            const ms = Math.round((sec % 1) * 1000);
+            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            document.getElementById('toastMessage').textContent = msg;
+            icon.className = type === 'error'
+                ? 'fa-solid fa-circle-exclamation text-rose-400'
+                : 'fa-solid fa-circle-check text-emerald-400';
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
